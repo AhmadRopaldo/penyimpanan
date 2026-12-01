@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, preferences, and storage quota tracking.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "photoURL": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "language": { "type": "string", "enum": ["id", "en"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "autoLockMinutes": { "type": "integer" },
+        "trashRetentionDays": { "type": "integer" },
+        "notificationsEnabled": { "type": "boolean" },
+        "quotaBytes": { "type": "integer" },
+        "usedBytes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "language",
+        "theme",
+        "autoLockMinutes",
+        "trashRetentionDays",
+        "notificationsEnabled",
+        "quotaBytes",
+        "usedBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Folder": {
+      "title": "Folder",
+      "description": "User-owned folder supporting nested hierarchy and vault isolation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "parentId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "isVault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "parentId", "isVault", "createdAt", "updatedAt"]
+    },
+    "CloudFile": {
+      "title": "CloudFile",
+      "description": "Metadata for an uploaded file stored in user-isolated cloud storage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sizeBytes": { "type": "integer" },
+        "category": { "type": "string", "enum": ["photo", "video", "document", "other"] },
+        "folderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "albumId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "isFavorite": { "type": "boolean" },
+        "isProtected": { "type": "boolean" },
+        "isTrashed": { "type": "boolean" },
+        "trashedAtMs": { "type": "integer" },
+        "sha256": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "durationSec": { "type": "number" },
+        "lastPlaybackSec": { "type": "number" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "hasThumbnail": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "mimeType",
+        "sizeBytes",
+        "category",
+        "folderId",
+        "albumId",
+        "isFavorite",
+        "isProtected",
+        "isTrashed",
+        "trashedAtMs",
+        "sha256",
+        "durationSec",
+        "lastPlaybackSec",
+        "width",
+        "height",
+        "hasThumbnail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "Photo or video album grouping protected media items.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "coverFileId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "mediaType", "coverFileId", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification entry for uploads, storage alerts, and security events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "kind": { "type": "string", "enum": ["upload", "security", "storage", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "message", "kind", "isRead", "createdAt", "updatedAt"]
+    },
+    "SecurityLog": {
+      "title": "SecurityLog",
+      "description": "Immutable security activity log entry for user audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "event": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "outcome": { "type": "string", "enum": ["success", "blocked", "warning"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "device": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "event", "outcome", "details", "device", "createdAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Tracked login session for device management and remote revocation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isRevoked": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "deviceName", "platform", "isRevoked", "lastActiveAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, PII, preferences, and quota summary."
+    },
+    "/folders/{folderId}": {
+      "schema": { "$ref": "#/entities/Folder" },
+      "description": "User-owned folders and nested directories."
+    },
+    "/files/{fileId}": {
+      "schema": { "$ref": "#/entities/CloudFile" },
+      "description": "User-owned file metadata records."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "User-owned photo and video albums."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-owned notification feed."
+    },
+    "/securityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityLog" },
+      "description": "User-owned security activity logs."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "User-owned active device sessions."
+    }
+  }
+}

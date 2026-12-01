@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Firebase Cloud Storage Security Rules (for GCS / Firebase Storage bucket deployment)
+// Enforces strict user isolation and blocks public or cross-account access.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId}/files/{fileId} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType.matches('video/.*') ||
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType.matches('text/.*') ||
+          request.resource.contentType.matches('application/.*')
+        );
+      allow delete: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+  }
+}
